@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Water Loss & Leak Prioritization Command Platform
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
@@ -158,3 +159,6 @@ python scripts/load_test.py --url http://127.0.0.1:8000/api/v1/prioritize --work
 ├── render.yaml
 └── requirements.txt
 ```
+=======
+# Nothing_project
+>>>>>>> 124021bc83ac55cd984db3041b625c77844611fc
