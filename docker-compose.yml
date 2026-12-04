@@ -1,0 +1,14 @@
+services:
+  neurahack-command:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: neurahack-project1
+    ports:
+      - "8000:8000"
+    environment:
+      - DATA_DIR=/app/data
+      - DB_PATH=/app/neurahack.db
+      - ARTIFACTS_DIR=/app/artifacts
+      - ENABLE_MINILM=false
+    restart: unless-stopped

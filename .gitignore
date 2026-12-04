@@ -1,0 +1,25 @@
+# Python & Tests
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Runtime SQLite Database
+*.db
+*.db-wal
+*.db-shm
+neurahack.db*
+
+# Environments & Secrets
+.env
+.venv/
+venv/
+ENV/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

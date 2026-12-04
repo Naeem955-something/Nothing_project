@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuraHack 2026 | Water Loss Command Center</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111a2e;
+    --panel2: #17233b;
+    --border: #263654;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --indigo: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', 'Nirmala UI', system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  /* Header */
+  .header {
+    background: #0f172a;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; }
+  .brand p { margin: 2px 0 0 0; font-size: 12px; color: var(--muted); }
+  .header-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-ok { background: var(--green); box-shadow: 0 0 8px rgba(52,211,153,0.6); }
+  .dot-warn { background: var(--amber); box-shadow: 0 0 8px rgba(251,191,36,0.7); }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tool-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tool-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  button {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button:hover { border-color: var(--blue); background: #1e2f4f; }
+  button.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  button.primary:hover { background: #0369a1; }
+  button.danger { border-color: #7f1d1d; color: #fecaca; }
+  button.danger.active { background: #b91c1c; border-color: #f87171; color: #fff; }
+  button.ghost { background: transparent; border-color: var(--border); color: var(--blue); }
+
+  /* Alert / Guide Banners */
+  .banner {
+    display: none;
+    padding: 9px 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-bottom: 1px solid #d97706;
+    background: #78350f;
+    color: #fef3c7;
+  }
+  .banner.show { display: block; }
+
+  .guide-drawer {
+    display: none;
+    background: #0f1b33;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .guide-drawer.show { display: block; }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 980px) { .guide-grid { grid-template-columns: 1fr 1fr; } }
+  .guide-item {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .guide-item strong { color: var(--blue); display: block; margin-bottom: 3px; }
+
+  /* Main 2-Column Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    padding: 16px 20px;
+    max-width: 1520px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1080px) { .workspace { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .card-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; color: #fff; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  .tab-btn:hover { color: #fff; background: var(--panel2); border-color: transparent; }
+  .tab-btn.active {
+    background: var(--panel2);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  /* Clean Table */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left;
+    padding: 8px 8px;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(38, 54, 84, 0.65);
+    vertical-align: middle;
+  }
+  tr.q-row { cursor: pointer; transition: background 0.12s; }
+  tr.q-row:hover { background: rgba(56, 189, 248, 0.08); }
+  tr.q-row.selected {
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: inset 3px 0 0 var(--blue);
+  }
+
+  /* Score bar */
+  .prio-wrap { display: flex; align-items: center; gap: 8px; }
+  .prio-bar {
+    width: 54px;
+    height: 7px;
+    background: #0b1220;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .prio-fill { height: 100%; border-radius: 999px; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-red { background: rgba(248,113,113,0.18); color: #fca5a5; border: 1px solid rgba(248,113,113,0.4); }
+  .b-amber { background: rgba(251,191,36,0.16); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
+  .b-green { background: rgba(52,211,153,0.15); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4); }
+  .b-blue { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+  .b-gray { background: rgba(148,163,184,0.15); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+
+  /* Right Panel: Inspector */
+  .summary-hero {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .dma-heading { font-size: 16px; font-weight: 700; color: #fff; margin: 0; }
+  .dma-sub { font-size: 12px; color: var(--muted); }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .kpi-box {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .kpi-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+  .kpi-val { font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px; }
+
+  .warn-box {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    color: #fef3c7;
+    font-size: 12.5px;
+  }
+
+  .signal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 680px) { .signal-grid { grid-template-columns: 1fr; } }
+  .signal-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .signal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--blue);
+    text-transform: uppercase;
+  }
+  .signal-stat { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .signal-desc { font-size: 11.5px; color: #cbd5e1; }
+
+  .explain-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+  }
+  .bangla-txt {
+    font-family: 'Nirmala UI', 'Segoe UI', sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #d1fae5;
+  }
+  .factor-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .factor-chip {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+
+  /* Case Stepper */
+  .stepper {
+    display: flex;
+    gap: 4px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+  .step-pill {
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .step-pill.done { border-color: var(--green); color: var(--green); }
+  .step-pill.current { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+
+  .mono { font-family: Consolas, monospace; font-size: 11.5px; }
+  .muted { color: var(--muted); }
+  input {
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 820px) { .map-grid { grid-template-columns: 1fr; } }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<div class="header">
+  <div class="brand">
+    <h1>NeuraHack 2026 &mdash; Water Loss &amp; Leak Prioritization Command</h1>
+    <p>Clear decision support: ranks where to inspect first, explains why, and flags uncertainty safely.</p>
+  </div>
+  <div class="header-pills">
+    <div class="status-pill"><span id="dot-sys" class="dot dot-ok"></span><span id="lbl-sys">Normal Operations</span></div>
+    <div class="status-pill">Active Crew: <strong id="lbl-crews" style="color:var(--blue);">-</strong></div>
+    <div class="status-pill">Scenario: <strong id="lbl-scen">baseline</strong></div>
+    <button class="ghost" onclick="toggleGuide()">? What Do These Mean?</button>
+  </div>
+</div>
+
+<!-- QUICK GUIDE (COLLAPSIBLE) -->
+<div id="guide-drawer" class="guide-drawer">
+  <div class="guide-grid">
+    <div class="guide-item">
+      <strong>1. Urgency Score (0&ndash;100)</strong>
+      Combines unusual night water flow, pressure drops, citizen complaints, nearby clinics/schools, work-order SLA, and available crew slots.
+    </div>
+    <div class="guide-item">
+      <strong>2. Trust / Confidence</strong>
+      Shows how reliable the data is. Drops automatically if a sensor is <b>Stale</b> (old), <b>Offline</b>, or if citizen reports conflict with meter data.
+    </div>
+    <div class="guide-item">
+      <strong>3. Human Review Gate</strong>
+      When Trust is lowered or signals disagree, <b>Auto-Dispatch is Blocked</b> so a human verifies before sending repair crews.
+    </div>
+    <div class="guide-item">
+      <strong>4. 28-Day Baseline &amp; T4 AI</strong>
+      Compares today against 28 healthy past days (gray dots in Trend tab). T4 model (<span id="lbl-t4-mini">CPU</span>) adds an extra risk probability check.
+    </div>
+  </div>
+</div>
+
+<!-- DEGRADED WARNING BANNER -->
+<div id="degraded-banner" class="banner"></div>
+
+<!-- SCENARIO & RESILIENCE TOOLBAR -->
+<div class="toolbar">
+  <div class="tool-group">
+    <span class="tool-label">Demo Scenarios:</span>
+    <button id="btn-A" onclick="replayScenario('A')">A: Billing Error</button>
+    <button id="btn-B" onclick="replayScenario('B')">B: Report Flood</button>
+    <button id="btn-C" onclick="replayScenario('C')">C: Stale Sensors</button>
+    <button id="btn-BC" onclick="replayScenario('B+C')">B+C Combined</button>
+    <button id="btn-D" onclick="replayScenario('D')">D: Heat + Leak</button>
+    <button id="btn-E" onclick="replayScenario('E')">E: Case Closed</button>
+    <button class="primary" onclick="resetAll()">Reset Baseline</button>
+  </div>
+  <div class="tool-group">
+    <span class="tool-label">Simulate Failure:</span>
+    <button id="btn-nlp-down" class="danger" onclick="toggleFault('citizen_nlp_down')">Citizen NLP Down</button>
+    <button id="btn-model-down" class="danger" onclick="toggleFault('model_down')">Model Down (Fallback)</button>
+  </div>
+</div>
+
+<!-- MAIN CLEAN 2-COLUMN WORKSPACE -->
+<div class="workspace">
+
+  <!-- LEFT COLUMN: FOCUSED TABBED VIEW -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchLeftTab('ltab-queue', this)">1. Priority Queue (8 Areas)</button>
+      <button class="tab-btn" onclick="switchLeftTab('ltab-visuals', this)">2. Map &amp; 28-Day Trend</button>
+      <button class="tab-btn" onclick="switchLeftTab('ltab-system', this)">3. Bad Data, Audit &amp; Health</button>
+    </div>
+
+    <!-- LEFT TAB 1: CLEAN 6-COLUMN PRIORITY QUEUE -->
+    <div id="ltab-queue">
+      <div class="card-head" style="margin-bottom:6px;">
+        <span class="muted" style="font-size:12px;">Click any row to inspect why it has that rank and take action on the right.</span>
+        <span class="mono muted" id="queue-meta" style="font-size:11px;"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42px;">Rank</th>
+            <th>Area (DMA)</th>
+            <th>What Is Happening</th>
+            <th>Urgency</th>
+            <th>Data Trust</th>
+            <th>Next Safe Step</th>
+          </tr>
+        </thead>
+        <tbody id="queue-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- LEFT TAB 2: MAP & 28-DAY TREND -->
+    <div id="ltab-visuals" style="display:none;">
+      <div class="map-grid">
+        <div>
+          <div class="card-head">
+            <h2 style="font-size:13px;">Ward Geo Map</h2>
+            <span class="muted" style="font-size:11px;">Click a circle to select DMA</span>
+          </div>
+          <svg id="geo-svg" viewBox="0 0 420 270" style="width:100%; height:250px; background:#0b1220; border-radius:8px; border:1px solid var(--border);"></svg>
+          <div class="legend-row">
+            <span>&#9679; <span style="color:var(--red);">High Urgency (&ge;75)</span></span>
+            <span>&#9679; <span style="color:var(--amber);">Medium (45&ndash;74)</span></span>
+            <span>&#9679; <span style="color:var(--green);">Normal (&lt;45)</span></span>
+            <span>&#9632; <span style="color:#c084fc;">Clinic / School / Hospital</span></span>
+          </div>
+        </div>
+        <div>
+          <div class="card-head">
+            <h2 style="font-size:13px;">Night Flow Trend: <span id="chart-dma-lbl" style="color:var(--blue);">-</span></h2>
+            <span class="muted" style="font-size:11px;">kL/hour overnight</span>
+          </div>
+          <svg id="ts-svg" viewBox="0 0 420 250" style="width:100%; height:250px; background:#0b1220; border-radius:8px; border:1px solid var(--border);"></svg>
+          <div class="legend-row">
+            <span>&#9679; <span style="color:#94a3b8;">Gray = 28d Healthy Baseline</span></span>
+            <span>&#9679; <span style="color:#fbbf24;">Amber = Real Observations</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEFT TAB 3: BAD DATA, AUDIT & SYSTEM HEALTH -->
+    <div id="ltab-system" style="display:none;">
+      <div class="kpi-row" id="health-kpis" style="margin-bottom:12px;"></div>
+      <div style="margin-bottom:12px;">
+        <div class="card-head"><h2 style="font-size:13px;">Rejected Invalid Rows (Blocked During Ingest)</h2></div>
+        <div id="rejected-box" style="max-height:190px; overflow-y:auto;"></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="card-head"><h2 style="font-size:13px;">Ambiguous Location Reports (Flagged for Review)</h2></div>
+        <div id="unresolved-box"></div>
+      </div>
+      <div>
+        <div class="card-head"><h2 style="font-size:13px;">Recent System &amp; Operator Audit Events</h2></div>
+        <div id="global-audit-box" style="max-height:150px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: SELECTED AREA DETAILS + ACTION -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchRightTab('rtab-explain', this)">Why This Rank? (Evidence)</button>
+      <button class="tab-btn" onclick="switchRightTab('rtab-case', this)">Case &amp; Crew Action</button>
+    </div>
+
+    <!-- RIGHT TAB 1: CLEAN EVIDENCE INSPECTOR -->
+    <div id="rtab-explain">
+      <div id="inspector-body">Loading...</div>
+    </div>
+
+    <!-- RIGHT TAB 2: CASE WORKFLOW -->
+    <div id="rtab-case" style="display:none;">
+      <div id="case-body">Select an area to manage its case.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let DASH = null;
+let SELECTED_DMA = null;
+let EXPLAIN_LANG = 'en';
+
+const HUMAN_PATTERN = {
+  physical_leak_onset: { label: 'Suspected Physical Leak', cls: 'b-red' },
+  combined_heat_and_leak: { label: 'Heat Surge + Leak', cls: 'b-red' },
+  heat_demand_surge: { label: 'Heat Demand Surge', cls: 'b-amber' },
+  billing_batch_artifact: { label: 'Billing Data Error', cls: 'b-gray' },
+  metrics_normalizing: { label: 'Recovering / Normal', cls: 'b-green' },
+  nominal: { label: 'Normal Baseline', cls: 'b-green' }
+};
+
+const HUMAN_ACTION = {
+  acoustic_verification_before_excavation: 'Verify w/ Acoustic Crew',
+  verification_first_field_check: 'Check Reports First (Verify)',
+  telemetry_check_and_human_review: 'Check Sensor + Human Review',
+  meter_billing_review: 'Audit Meter / Billing',
+  post_repair_monitoring: 'Monitor After Repair',
+  queue_for_next_available_acoustic_crew: 'Wait for Next Crew',
+  routine_monitoring: 'Routine Monitoring'
+};
+
+function toggleGuide() {
+  document.getElementById('guide-drawer').classList.toggle('show');
+}
+
+function switchLeftTab(tabId, btn) {
+  ['ltab-queue', 'ltab-visuals', 'ltab-system'].forEach(id => {
+    document.getElementById(id).style.display = id === tabId ? 'block' : 'none';
+  });
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function switchRightTab(tabId, btn) {
+  ['rtab-explain', 'rtab-case'].forEach(id => {
+    document.getElementById(id).style.display = id === tabId ? 'block' : 'none';
+  });
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setLang(lang) {
+  EXPLAIN_LANG = lang;
+  renderInspector();
+}
+
+async function fetchDashboard() {
+  const res = await fetch('/api/v1/dashboard');
+  DASH = await res.json();
+  if (!SELECTED_DMA && DASH.decisions.length > 0) {
+    SELECTED_DMA = DASH.decisions[0].dma_id;
+  }
+  renderAll();
+  if (SELECTED_DMA) {
+    await Promise.all([loadTimeSeries(SELECTED_DMA), loadCaseDetail(SELECTED_DMA)]);
+  }
+}
+
+async function replayScenario(id) {
+  await fetch(`/api/v1/scenarios/${encodeURIComponent(id)}/replay`, { method: 'POST' });
+  await fetchDashboard();
+}
+
+async function resetAll() {
+  await fetch('/api/v1/scenarios/reset', { method: 'POST' });
+  await fetchDashboard();
+}
+
+async function toggleFault(key) {
+  const cur = DASH && DASH.faults ? !!DASH.faults[key] : false;
+  await fetch('/api/v1/resilience/fault', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ [key]: !cur })
+  });
+  await fetchDashboard();
+}
+
+function renderAll() {
+  const d = DASH;
+  document.getElementById('lbl-scen').textContent = d.active_scenario;
+  document.getElementById('lbl-t4-mini').textContent = d.t4_artifact_loaded ? 'Loaded' : 'Off';
+
+  const availCrews = d.crews.filter(c => c.status === 'available').map(c => `${c.crew_id} (${c.max_jobs_per_shift} jobs)`).join(', ') || 'None on shift';
+  document.getElementById('lbl-crews').textContent = availCrews;
+
+  const hasFault = d.faults.citizen_nlp_down || d.faults.model_down;
+  const hasDegradedFeed = d.global_ingest_status !== 'ok' || d.decisions.some(x => x.data_quality.pressure !== 'live');
+  const dot = document.getElementById('dot-sys');
+  const lblSys = document.getElementById('lbl-sys');
+  const banner = document.getElementById('degraded-banner');
+
+  if (hasFault || hasDegradedFeed) {
+    dot.className = 'dot dot-warn';
+    lblSys.textContent = 'Safe Degraded Mode';
+    const parts = [];
+    if (hasDegradedFeed) parts.push('Some sensor feeds are stale or offline — high certainty is turned off and automatic dispatch is blocked.');
+    if (d.faults.citizen_nlp_down) parts.push('Citizen NLP is down — remaining signals continue with mandatory human review.');
+    if (d.faults.model_down) parts.push('Model down — deterministic fallback ranker is active.');
+    banner.textContent = '⚠ ' + parts.join(' ');
+    banner.classList.add('show');
+  } else {
+    dot.className = 'dot dot-ok';
+    lblSys.textContent = 'Normal Operations';
+    banner.classList.remove('show');
+  }
+
+  ['A', 'B', 'C', 'D', 'E'].forEach(k => {
+    document.getElementById(`btn-${k}`).classList.toggle('active', d.active_scenario === k);
+  });
+  document.getElementById('btn-BC').classList.toggle('active', d.active_scenario === 'B+C');
+  document.getElementById('btn-nlp-down').classList.toggle('active', !!d.faults.citizen_nlp_down);
+  document.getElementById('btn-model-down').classList.toggle('active', !!d.faults.model_down);
+
+  renderQueue();
+  renderGeoMap();
+  renderInspector();
+  renderSystemTab();
+}
+
+function renderQueue() {
+  const tbody = document.getElementById('queue-tbody');
+  document.getElementById('queue-meta').textContent = `Clock: ${DASH.eval_clock} | T4 AI: ${DASH.t4_artifact_loaded ? 'Active' : 'CPU Only'}`;
+
+  tbody.innerHTML = DASH.decisions.map(dec => {
+    const f = dec.fusion;
+    const dq = dec.data_quality;
+    const pInfo = HUMAN_PATTERN[dec.pattern] || { label: dec.pattern, cls: 'b-gray' };
+    const actTxt = HUMAN_ACTION[dec.recommendation.action] || dec.recommendation.action;
+    const barCol = dec.priority >= 75 ? 'var(--red)' : (dec.priority >= 45 ? 'var(--amber)' : 'var(--green)');
+    const confPct = Math.round(f.confidence * 100);
+    const confCls = f.confidence_label === 'HIGH' ? 'b-green' : (f.confidence_label === 'MEDIUM' ? 'b-amber' : 'b-red');
+    const trustExtra = dq.pressure !== 'live' ? ` (${dq.pressure})` : (f.review_required ? ' (Review)' : '');
+    const sel = dec.dma_id === SELECTED_DMA ? 'selected' : '';
+
+    return `
+      <tr class="q-row ${sel}" onclick="selectDma('${dec.dma_id}')">
+        <td><strong>#${dec.rank}</strong></td>
+        <td><strong>${dec.dma_name}</strong><div class="mono muted">${dec.dma_id}</div></td>
+        <td><span class="badge ${pInfo.cls}">${pInfo.label}</span></td>
+        <td>
+          <div class="prio-wrap">
+            <div class="prio-bar"><div class="prio-fill" style="width:${dec.priority}%; background:${barCol};"></div></div>
+            <strong>${dec.priority}</strong>
+          </div>
+        </td>
+        <td><span class="badge ${confCls}">${confPct}% ${f.confidence_label}${trustExtra}</span></td>
+        <td>${actTxt}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function selectDma(dmaId) {
+  SELECTED_DMA = dmaId;
+  renderQueue();
+  renderGeoMap();
+  renderInspector();
+  await Promise.all([loadTimeSeries(dmaId), loadCaseDetail(dmaId)]);
+}
+
+function renderInspector() {
+  const dec = DASH.decisions.find(x => x.dma_id === SELECTED_DMA) || DASH.decisions[0];
+  if (!dec) return;
+
+  const t = dec.roles.temporal;
+  const h = dec.roles.hydraulic;
+  const c = dec.roles.citizen;
+  const imp = dec.roles.impact;
+  const f = dec.fusion;
+  const dq = dec.data_quality;
+  const rf = dec.ranking_factors;
+  const pInfo = HUMAN_PATTERN[dec.pattern] || { label: dec.pattern, cls: 'b-gray' };
+  const confPct = Math.round(f.confidence * 100);
+  const confCls = f.confidence_label === 'HIGH' ? 'b-green' : (f.confidence_label === 'MEDIUM' ? 'b-amber' : 'b-red');
+
+  const warnReasons = [];
+  if (dq.pressure !== 'live') warnReasons.push(`Pressure sensor is <b>${dq.pressure.toUpperCase()}</b> (last updated ${dq.data_age_minutes} min ago). Confidence capped & automatic dispatch blocked.`);
+  if (f.conflicts.length) warnReasons.push(f.conflicts.join(' '));
+  if (dq.baseline === 'limited') warnReasons.push(`Only ${dq.observed_days} real day(s) of history available (${dq.generated_days} synthetic days used for baseline).`);
+  if (f.missing_roles && f.missing_roles.length) warnReasons.push(`Missing intelligence role(s): ${f.missing_roles.join(', ')}.`);
+
+  const warnHtml = warnReasons.length ? `
+    <div class="warn-box">
+      <strong>&#9888; Why Trust Is Capped / Review Needed:</strong>
+      <ul style="margin:4px 0 0 0; padding-left:18px;">
+        ${warnReasons.map(r => `<li>${r}</li>`).join('')}
+      </ul>
+    </div>
+  ` : '';
+
+  const t4Note = t.t4_model_used && t.t4_prediction
+    ? `T4 AI Leak Prob: <b>${Math.round(t.t4_prediction.leak_prob * 100)}%</b>`
+    : 'CPU statistical check';
+
+  const explainHtml = EXPLAIN_LANG === 'bn'
+    ? `<div class="bangla-txt">${dec.explanation.bangla_summary}</div>`
+    : `<div style="font-size:13px; color:#e2e8f0;">${dec.explanation.english_summary}</div>`;
+
+  document.getElementById('inspector-body').innerHTML = `
+    <div class="summary-hero">
+      <div class="summary-top">
+        <div>
+          <div class="dma-heading">#${dec.rank} &mdash; ${dec.dma_name}</div>
+          <div class="dma-sub">${dec.dma_id} &bull; <span class="badge ${pInfo.cls}">${pInfo.label}</span></div>
+        </div>
+        <span class="badge ${confCls}" style="font-size:12px;">Trust: ${confPct}% ${f.confidence_label}</span>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-lbl">Urgency Score</div>
+          <div class="kpi-val">${dec.priority} / 100</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Est. Water Lost</div>
+          <div class="kpi-val">${imp.nrw_band}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Assigned Crew</div>
+          <div class="kpi-val">${dec.recommendation.crew || (f.auto_dispatch_blocked ? 'Blocked (Review)' : 'Next Shift')}</div>
+        </div>
+      </div>
+    </div>
+
+    ${warnHtml}
+
+    <!-- 3 SIMPLE SIGNAL CARDS -->
+    <div class="signal-grid">
+      <div class="signal-card">
+        <div class="signal-head"><span>1. Water Flow</span><span>${Math.round(t.temporal_score * 100)}%</span></div>
+        <div class="signal-stat">${t.night_flow_uplift_pct >= 0 ? '+' : ''}${t.night_flow_uplift_pct}% Night Flow</div>
+        <div class="signal-desc">Apparent loss: <b>${t.apparent_loss_kl} kL</b>. ${t4Note}.</div>
+      </div>
+      <div class="signal-card">
+        <div class="signal-head"><span>2. Pressure &amp; Pipes</span><span>${Math.round(h.hydraulic_score * 100)}%</span></div>
+        <div class="signal-stat">${h.pressure_status.toUpperCase()} (${h.min_pressure_kpa} kPa)</div>
+        <div class="signal-desc">Feed: <b>${h.sensor_status.toUpperCase()}</b>. Open WOs: ${h.open_work_orders.join(', ') || 'None'}.</div>
+      </div>
+      <div class="signal-card">
+        <div class="signal-head"><span>3. Citizen Reports</span><span>${c.status === 'unavailable' ? 'DOWN' : Math.round((c.citizen_score || 0) * 100) + '%'}</span></div>
+        <div class="signal-stat">${c.raw_report_count || 0} Raw &rarr; ${c.unique_cluster_count || 0} Unique</div>
+        <div class="signal-desc">${c.duplicate_count || 0} duplicate(s) removed. Mode: ${c.nlp_mode}.</div>
+      </div>
+    </div>
+
+    <!-- PLAIN EXPLANATION WITH EN/BN TOGGLE -->
+    <div class="explain-box">
+      <div class="card-head" style="margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:700; color:var(--blue); text-transform:uppercase;">Plain-Language Summary</span>
+        <div style="display:flex; gap:4px;">
+          <button class="${EXPLAIN_LANG === 'en' ? 'active' : ''}" style="padding:2px 8px; font-size:11px;" onclick="setLang('en')">English</button>
+          <button class="${EXPLAIN_LANG === 'bn' ? 'active' : ''}" style="padding:2px 8px; font-size:11px;" onclick="setLang('bn')">বাংলা</button>
+        </div>
+      </div>
+      ${explainHtml}
+      <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; color:var(--amber);">
+        <strong>Operator Decision:</strong> ${dec.explanation.human_decision_boundary}
+      </div>
+    </div>
+
+    <!-- HOW SCORE WAS BUILT -->
+    <div class="explain-box" style="margin-bottom:0;">
+      <div style="font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase;">
+        How the ${dec.priority}-Point Score Was Built
+      </div>
+      <div class="factor-list">
+        <span class="factor-chip">Night Flow: +${rf.temporal}</span>
+        <span class="factor-chip">Pressure/WO: +${rf.hydraulic}</span>
+        <span class="factor-chip">Volume Lost: +${rf.nrw_impact || 0}</span>
+        <span class="factor-chip">Reports: +${rf.citizen}</span>
+        <span class="factor-chip">Clinics/Schools: +${rf.criticality}</span>
+        <span class="factor-chip">SLA Urgency: +${rf.sla}</span>
+        <span class="factor-chip">Crew Ready: +${rf.crew}</span>
+      </div>
+      ${imp.critical_sites.length ? `<div class="muted" style="margin-top:6px; font-size:11.5px;">Nearby Critical Sites: <b>${imp.critical_sites.join(', ')}</b></div>` : ''}
+    </div>
+  `;
+}
+
+function renderGeoMap() {
+  const svg = document.getElementById('geo-svg');
+  const dmas = DASH.dmas;
+  if (!dmas.length) return;
+  const lats = dmas.map(d => d.centroid_lat);
+  const lons = dmas.map(d => d.centroid_lon);
+  const minLat = Math.min(...lats) - 0.02, maxLat = Math.max(...lats) + 0.02;
+  const minLon = Math.min(...lons) - 0.02, maxLon = Math.max(...lons) + 0.02;
+
+  const proj = (lat, lon) => {
+    const x = 35 + ((lon - minLon) / (maxLon - minLon || 1)) * 340;
+    const y = 240 - ((lat - minLat) / (maxLat - minLat || 1)) * 205;
+    return [x, y];
+  };
+
+  let out = '';
+  const decMap = Object.fromEntries(DASH.decisions.map(x => [x.dma_id, x]));
+
+  dmas.forEach(d => {
+    if (d.polygon && d.polygon.coordinates && d.polygon.coordinates[0]) {
+      const pts = d.polygon.coordinates[0].map(c => proj(c[1], c[0]).join(',')).join(' ');
+      out += `<polygon points="${pts}" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.2" />`;
+    }
+  });
+
+  dmas.forEach(d => {
+    const [x, y] = proj(d.centroid_lat, d.centroid_lon);
+    const dec = decMap[d.dma_id];
+    const prio = dec ? dec.priority : 0;
+    const col = prio >= 75 ? '#f87171' : (prio >= 45 ? '#fbbf24' : '#34d399');
+    const r = d.dma_id === SELECTED_DMA ? 9 : 6;
+    const stroke = d.dma_id === SELECTED_DMA ? '#ffffff' : '#0f172a';
+    out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${stroke}" stroke-width="2" style="cursor:pointer" onclick="selectDma('${d.dma_id}')"><title>${d.dma_name} (${d.dma_id}): Urgency ${prio}</title></circle>`;
+    out += `<text x="${x + 10}" y="${y + 3}" fill="#e2e8f0" font-size="10" style="cursor:pointer" onclick="selectDma('${d.dma_id}')">${d.dma_id.replace('DMA-', '')} (${prio})</text>`;
+  });
+
+  DASH.critical_sites.forEach(cs => {
+    const [x, y] = proj(cs.lat, cs.lon);
+    out += `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="#c084fc" stroke="#fff" stroke-width="0.8"><title>${cs.name} (${cs.site_type})</title></rect>`;
+  });
+
+  svg.innerHTML = out;
+}
+
+async function loadTimeSeries(dmaId) {
+  document.getElementById('chart-dma-lbl').textContent = dmaId;
+  const res = await fetch(`/api/v1/dmas/${dmaId}/timeseries`);
+  const data = await res.json();
+  const pts = data.points || [];
+  const svg = document.getElementById('ts-svg');
+  if (!pts.length) { svg.innerHTML = ''; return; }
+
+  const nfs = pts.map(p => p.night_flow_kl_h);
+  const minNf = Math.min(...nfs) * 0.85;
+  const maxNf = Math.max(...nfs) * 1.15 || 10;
+
+  const toXY = (i, v) => {
+    const x = 35 + (i / Math.max(1, pts.length - 1)) * 365;
+    const y = 210 - ((v - minNf) / Math.max(1e-6, maxNf - minNf)) * 175;
+    return [x, y];
+  };
+
+  let poly = '';
+  let circles = '';
+  pts.forEach((p, idx) => {
+    const [x, y] = toXY(idx, p.night_flow_kl_h);
+    poly += `${x},${y} `;
+    const fill = p.is_generated ? '#64748b' : '#fbbf24';
+    circles += `<circle cx="${x}" cy="${y}" r="${p.is_generated ? 2.5 : 4.5}" fill="${fill}"><title>${p.ts.slice(0,10)} | Night Flow=${p.night_flow_kl_h} kL/h | Apparent Loss=${p.apparent_loss_kl} kL (${p.is_generated ? '28d synthetic' : 'observed'})</title></circle>`;
+  });
+
+  svg.innerHTML = `
+    <line x1="35" y1="210" x2="405" y2="210" stroke="#334155" />
+    <line x1="35" y1="25" x2="35" y2="210" stroke="#334155" />
+    <polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${poly}" />
+    ${circles}
+    <text x="35" y="232" fill="#94a3b8" font-size="10">${pts[0].ts.slice(0,10)} &rarr; ${pts[pts.length-1].ts.slice(0,10)}</text>
+  `;
+}
+
+async function loadCaseDetail(dmaId) {
+  const cObj = DASH.cases.find(x => x.dma_id === dmaId);
+  const box = document.getElementById('case-body');
+  if (!cObj) { box.innerHTML = 'No case found.'; return; }
+
+  const res = await fetch(`/api/v1/cases/${cObj.case_id}`);
+  const detail = await res.json();
+
+  const STEPS = ['OPEN', 'ASSIGNED', 'ACKNOWLEDGED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+  const curIdx = STEPS.indexOf(detail.status);
+  const ALLOWED = {
+    OPEN: ['ASSIGNED'],
+    ASSIGNED: ['ACKNOWLEDGED', 'ESCALATED'],
+    ACKNOWLEDGED: ['IN_PROGRESS', 'ESCALATED'],
+    IN_PROGRESS: ['RESOLVED', 'ESCALATED'],
+    ESCALATED: ['IN_PROGRESS', 'CLOSED'],
+    RESOLVED: ['CLOSED'],
+    CLOSED: []
+  };
+  const nextStates = ALLOWED[detail.status] || [];
+
+  box.innerHTML = `
+    <div class="summary-hero">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="font-size:15px;">${detail.case_id}</strong>
+          <span class="muted"> &bull; ${detail.dma_id} (Work Order: ${detail.wo_id || 'None'})</span>
+        </div>
+        <a href="/api/v1/audit/export" target="_blank" style="color:var(--blue); font-size:12px; text-decoration:none;">Export Audit JSON &#8599;</a>
+      </div>
+
+      <div class="stepper">
+        ${STEPS.map((st, idx) => {
+          const cls = st === detail.status ? 'current' : (idx < curIdx ? 'done' : '');
+          return `<span class="step-pill ${cls}">${st}</span>`;
+        }).join('')}
+        ${detail.status === 'ESCALATED' ? '<span class="step-pill current" style="background:#b45309; border-color:#fbbf24;">ESCALATED</span>' : ''}
+      </div>
+
+      <div style="font-size:12.5px; margin-top:6px;">
+        <strong>Current Owner:</strong> ${detail.owner || 'Unassigned'}<br/>
+        <strong>Notes:</strong> ${detail.notes || '-'}
+        ${detail.resolution_code ? `<br/><strong>Resolution:</strong> ${detail.resolution_code} (${detail.closed_at || ''})` : ''}
+      </div>
+
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <input id="inp-owner" placeholder="Owner role" value="${detail.owner || 'crew_lead_night'}" style="width:165px;" />
+        ${nextStates.map(ns => `<button class="primary" onclick="doTransition('${detail.case_id}', '${ns}')">Move &rarr; ${ns}</button>`).join('')}
+        ${detail.status !== 'CLOSED' ? `<button class="danger" onclick="doTransition('${detail.case_id}', 'CLOSED')">Test Illegal &rarr; CLOSED</button>` : ''}
+      </div>
+    </div>
+
+    <div class="explain-box" style="margin-bottom:0; max-height:240px; overflow-y:auto;">
+      <div style="font-size:11.5px; font-weight:700; color:var(--blue); text-transform:uppercase; margin-bottom:6px;">Case Audit Trail</div>
+      ${detail.audit_log.map(a => `
+        <div class="mono" style="padding:4px 0; border-bottom:1px solid rgba(38,54,84,0.6);">
+          ${a.timestamp} &bull; <strong>${a.event}</strong> (by ${a.actor})
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function doTransition(caseId, targetStatus) {
+  const owner = document.getElementById('inp-owner').value.trim();
+  const res = await fetch(`/api/v1/cases/${caseId}/transition`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      target_status: targetStatus,
+      actor: 'coordinator',
+      owner: owner || null,
+      resolution_code: targetStatus === 'RESOLVED' ? 'verified_field_action' : null,
+      notes: `Operator moved case to ${targetStatus}`
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    alert('Transition blocked by state machine:\n' + err.detail);
+  }
+  await fetchDashboard();
+}
+
+async function renderSystemTab() {
+  const [hRes, mRes] = await Promise.all([fetch('/health'), fetch('/metrics')]);
+  const h = await hRes.json();
+  const m = await mRes.json();
+
+  document.getElementById('health-kpis').innerHTML = `
+    <div class="kpi-box"><div class="kpi-lbl">System Health</div><div class="kpi-val">${h.status.toUpperCase()}</div></div>
+    <div class="kpi-box"><div class="kpi-lbl">Rejected Bad Rows</div><div class="kpi-val">${m.rejected_ingest_count} blocked</div></div>
+    <div class="kpi-box"><div class="kpi-lbl">API Latency (p95)</div><div class="kpi-val">${m.p95_latency_ms} ms (${m.error_count} err)</div></div>
+  `;
+
+  document.getElementById('rejected-box').innerHTML = `
+    <table>
+      <thead><tr><th>Source</th><th>Row</th><th>Why Blocked</th><th>Raw Data</th></tr></thead>
+      <tbody>
+        ${DASH.rejected_rows.map(r => `
+          <tr>
+            <td class="mono">${r.source}</td>
+            <td>${r.row_number}</td>
+            <td><span class="badge b-red">${r.reason_code}</span></td>
+            <td class="mono" style="max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${r.row_data}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+
+  document.getElementById('unresolved-box').innerHTML = DASH.unresolved_reports.length
+    ? DASH.unresolved_reports.map(u => `<div class="explain-box mono" style="margin-bottom:6px;">${u.report_id}: "${u.text}" &rarr; <b>${u.reason}</b></div>`).join('')
+    : '<div class="muted" style="font-size:12px;">No ambiguous location reports currently pending review.</div>';
+
+  document.getElementById('global-audit-box').innerHTML = DASH.audit_log
+    .map(a => `<div class="mono" style="padding:3px 0; border-bottom:1px solid rgba(38,54,84,0.6);">${a.timestamp} | ${a.case_id} | <b>${a.event}</b> (${a.actor})</div>`)
+    .join('');
+}
+
+fetchDashboard();
+</script>
+</body>
+</html>

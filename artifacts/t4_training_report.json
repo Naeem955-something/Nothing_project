@@ -1,0 +1,20 @@
+{
+  "t4_training": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "train_samples": 4800,
+    "val_samples": 1200,
+    "val_accuracy": 0.9983,
+    "val_nrw_mae_kl_day": 11.37,
+    "train_seconds": 4.192,
+    "artifact_path": "t4_risk_model.npz"
+  },
+  "minilm_benchmark": {
+    "status": "completed",
+    "device": "cuda",
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "num_reports": 10,
+    "bn_en_duplicate_similarity": 0.579,
+    "elapsed_ms": 10749.32
+  }
+}
