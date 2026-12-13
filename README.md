@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Water Loss & Leak Prioritization Command Platform
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
@@ -9,6 +8,14 @@
 ![Kaggle T4](https://img.shields.io/badge/Kaggle%20T4%20Model-99.83%25%20Val%20Acc-orange)
 
 A human-in-the-loop operations command platform for city water utilities (modeled for Dhaka WASA District Metering Areas) that turns noisy meters, pressure sensors, work orders, and bilingual citizen reports into **safe, explained, crew-constrained repair priorities**.
+
+---
+
+## 🎬 Demo Video
+
+https://github.com/user-attachments/assets/badb8b13-f9b9-446b-aa41-af778dad641f
+
+▶️ **[Download the full-quality video (MP4)](media/neurahack-demofinal.mp4)**
 
 ---
 
@@ -159,6 +166,3 @@ python scripts/load_test.py --url http://127.0.0.1:8000/api/v1/prioritize --work
 ├── render.yaml
 └── requirements.txt
 ```
-=======
-# Nothing_project
->>>>>>> 124021bc83ac55cd984db3041b625c77844611fc
